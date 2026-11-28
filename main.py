@@ -95,6 +95,44 @@ class HangmanApp:
         tk.Label(bottom_frame, text="Использованные буквы: ", font=("Arial", 12), bg="#EAEAEA", fg=TEXT_COLOR).pack(side=tk.LEFT, padx=20, pady=15)
         self.used_label = tk.Label(bottom_frame, text="Вы ещё не называли буквы", font=("Arial", 12), bg="#EAEAEA", fg=GREY_TEXT)
         self.used_label.pack(side=tk.LEFT, padx=10)
+        
+    def draw_base(self) -> None:
+        """Отрисовывает статичную основу виселицы."""
+        self.canvas.delete("all")
+        self.canvas.create_line(50, 350, 250, 350, width=3, fill=LINE_COLOR)
+        self.canvas.create_line(100, 350, 100, 50, width=3, fill=LINE_COLOR)
+        self.canvas.create_line(100, 50, 200, 50, width=3, fill=LINE_COLOR)
+        self.canvas.create_line(200, 50, 200, 80, width=3, fill=LINE_COLOR)
+
+    def draw_part(self, part_index: int, error_state: bool) -> None:
+        """Отрисовывает часть тела человечка (цвет зависит от статуса ошибки)."""
+        color = LINE_COLOR if error_state else DASH_COLOR
+        dash = () if error_state else (5, 5)
+        width = 3 if error_state else 2
+
+        if part_index == 0:
+            self.canvas.create_oval(180, 80, 220, 120, outline=color, width=width, dash=dash)
+        elif part_index == 1:
+            self.canvas.create_line(200, 120, 200, 220, fill=color, width=width, dash=dash)
+        elif part_index == 2:
+            self.canvas.create_line(200, 140, 160, 180, fill=color, width=width, dash=dash)
+        elif part_index == 3:
+            self.canvas.create_line(200, 140, 240, 180, fill=color, width=width, dash=dash)
+        elif part_index == 4:
+            self.canvas.create_line(200, 220, 160, 280, fill=color, width=width, dash=dash)
+        elif part_index == 5:
+            self.canvas.create_line(200, 220, 240, 280, fill=color, width=width, dash=dash)
+
+    def render_hangman(self) -> None:
+        """Обновляет состояние человечка на основе оставшихся попыток."""
+        self.draw_base()
+        current_error_index = 6 - self.attempts
+
+        for i in range(6):
+            if i < current_error_index:
+                self.draw_part(i, error_state=True)
+            else:
+                self.draw_part(i, error_state=False)
 
 if __name__ == "__main__":
     root = tk.Tk()
