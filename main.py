@@ -158,6 +158,68 @@ class HangmanApp:
 
         self.render_hangman()
 
+    def check_letter(self) -> None:
+        """Проверяет введенную букву, обрабатывает некорректный ввод и обновляет игру."""
+        try:
+            letter = self.entry.get().strip().upper()
+            self.entry.delete(0, tk.END)
+
+            if not letter:
+                raise ValueError("Вы ничего не ввели.")
+            if len(letter) != 1:
+                raise ValueError("Введите только ОДНУ букву.")
+            if not letter.isalpha() or not ("А" <= letter <= "Я" or letter == "Ё"):
+                raise ValueError("Введите русскую букву, а не цифру или символ.")
+
+            if letter in self.guessed:
+                messagebox.showwarning("Внимание", f"Букву '{letter}' вы уже называли!")
+                return
+
+            self.guessed.add(letter)
+
+            if letter in self.word:
+                self.update_ui()
+                self.check_win()
+            else:
+                self.attempts -= 1
+                self.update_ui()
+                if self.attempts == 0:
+                    messagebox.showerror("Игра окончена", f"Вы проиграли! Загаданное слово: {self.word}")
+                    self.new_game()
+
+        except ValueError as e:
+            messagebox.showerror("Ошибка ввода", str(e))
+        except Exception as e:
+            messagebox.showerror("Ошибка", f"Непредвиденная ошибка: {e}")
+
+    def check_win(self) -> None:
+        """Проверяет, угаданы ли все буквы в слове."""
+        for letter in self.word:
+            if letter not in self.guessed:
+                return
+        messagebox.showinfo("Победа", f"Поздравляем! Вы угадали слово: {self.word}")
+        self.new_game()
+
+    def new_game(self) -> None:
+        """Сбрасывает параметры и начинает новый раунд. Безопасно загружает слова из файла (если он есть)."""
+        try:
+            if os.path.exists("words.txt"):
+                with open("words.txt", "r", encoding="utf-8") as f:
+                    file_words = [line.strip().upper() for line in f if line.strip()]
+                    if file_words:
+                        self.words = file_words
+        except Exception:
+            pass
+
+        self.word = random.choice(self.words)
+        self.guessed.clear()
+        self.attempts = 6
+        self.update_ui()
+
+    def show_rules(self) -> None:
+        """Отображает правила игры в диалоговом окне."""
+        messagebox.showinfo("Правила", "Компьютер загадывает слово.\nВы вводите по одной русской букве.\nЗа каждую неверную букву появляется часть виселицы.\nУ вас 6 попыток!")
+
 if __name__ == "__main__":
     root = tk.Tk()
     app = HangmanApp(root)
