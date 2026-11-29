@@ -133,6 +133,30 @@ class HangmanApp:
                 self.draw_part(i, error_state=True)
             else:
                 self.draw_part(i, error_state=False)
+                
+    def update_ui(self) -> None:
+        """Синхронизирует визуальные элементы с текущим состоянием игры."""
+        for widget in self.word_display_frame.winfo_children():
+            widget.destroy()
+
+        for letter in self.word:
+            char = letter if letter in self.guessed else ""
+            bg = "#FFFFFF" if letter in self.guessed else "#F2F2F7"
+
+            lbl = tk.Label(self.word_display_frame, text=char, font=("Arial", 20, "bold"),
+                           bg=bg, fg=TEXT_COLOR, width=2, height=1, relief=tk.FLAT)
+            lbl.pack(side=tk.LEFT, padx=5)
+
+        self.hint_label.config(text=f"{len(self.word)} букв · существительное")
+        self.attempts_label.config(text=f"Осталось попыток: {self.attempts}")
+
+        if self.guessed:
+            used_str = ", ".join(sorted(self.guessed))
+            self.used_label.config(text=used_str, fg=TEXT_COLOR)
+        else:
+            self.used_label.config(text="Вы ещё не называли буквы", fg=GREY_TEXT)
+
+        self.render_hangman()
 
 if __name__ == "__main__":
     root = tk.Tk()
